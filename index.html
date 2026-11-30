@@ -1,0 +1,817 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KINH THÀNH XIỀNG MƯỚNG</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f3ed;
+      color: #292820;
+    }
+
+    header {
+      background: #263b32;
+      color: white;
+      text-align: center;
+      padding: 25px 15px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    header p {
+      margin: 9px 0 0;
+      color: #e4e9e5;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 25px auto;
+      padding: 0 15px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: white;
+      padding: 16px;
+      border-radius: 10px;
+    }
+.search-box {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  background: white;
+  padding: 16px;
+  border-radius: 10px;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+}
+
+#searchResults {
+  margin-bottom: 18px;
+}
+
+.search-result {
+  background: white;
+  padding: 14px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  border-left: 4px solid #315b45;
+}
+
+.search-result:hover {
+  background: #edf3ee;
+}
+    select, button {
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 7px;
+    }
+
+    select {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    button {
+      background: #315b45;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    #reading {
+      margin-top: 18px;
+      padding: 22px;
+      background: white;
+      border-radius: 10px;
+      line-height: 1.9;
+      min-height: 250px;
+    }
+    .search-highlight {
+  background-color: #ffe08a;
+  color: #713f00;
+  font-weight: bold;
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+.chapter-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 10px;
+}
+    #reading h2 {
+      color: #315b45;
+    }
+
+    .verse {
+      margin: 10px 0;
+      white-space: pre-wrap;
+    }
+
+    .verse-number {
+      color: #8b6a31;
+      font-weight: bold;
+      margin-right: 7px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #777;
+    }
+    #crossReferences {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+.cross-reference-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.cross-reference-panel {
+  background: white;
+  width: 100%;
+  max-width: 650px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+}
+
+.cross-reference-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.cross-reference-header h3 {
+  color: #315b45;
+  margin: 0;
+}
+
+#closeCrossReferences {
+  background: #a33b32;
+  font-size: 18px;
+  padding: 8px 13px;
+}
+
+/* Làm nổi bật câu Kinh Thánh được mở từ đối chiếu */
+.verse-highlight {
+  background-color: #fff2cc;
+  color: #684600;
+  border-left: 5px solid #e5a000;
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin: 10px 0;
+  transition: background-color 0.3s ease;
+}
+
+  </style>
+
+
+</head>
+
+<body>
+
+<header>
+  <h1>KINH THÀNH XIỀNG MƯỚNG</h1>
+  <p>"Cả Kinh Thành là sứ hường dẩn của Thiên Chùa, cò ỉch lới cho việc táy pảo, khiển tlẻch, sửa ltí, huần luyến tloong sứ côông chình" - (2 ti-mô-thê 3:16)</p>
+</header>
+
+<main>
+<div class="search-box">
+  <input
+    type="text"
+    id="searchInput"
+    placeholder="Viểt chừ cấn xím..."
+  >
+  <button id="searchButton" type="button">Xím kiềm</button>
+</div>
+
+<div id="searchResults"></div>
+  <div class="controls">
+
+    <select id="book">
+      <option value="">Chón sảch Kinh Thành</option>
+    </select>
+
+    <select id="chapter" disabled>
+      <option value="">Chọn chương</option>
+    </select>
+
+    <button id="load" disabled>Toọc Kinh Thành</button>
+
+  </div>
+
+<section id="reading"></section>
+
+<div id="crossReferences" style="display:none;">
+  <div class="cross-reference-overlay">
+    <div class="cross-reference-panel">
+
+      <div class="cross-reference-header">
+        <h3>CÂU KINH THÁNH ĐỐI CHIẾU</h3>
+        <button id="closeCrossReferences" type="button">✕</button>
+      </div>
+
+      <div id="crossReferenceList"></div>
+
+    </div>
+  </div>
+</div>
+
+<div id="chapterNavigation" class="chapter-navigation" style="display:none;">
+  <button id="previousChapter" type="button">← Chương trước</button>
+  <button id="nextChapter" type="button">Chương sau →</button>
+</div>
+</main>
+
+<footer>
+  KINH THÀNH XIỀNG MƯỚNG
+</footer>
+
+<script>
+  const books = [
+    { name: "Ma-thi-ơ", folder: "mathio", chapters: 28 },
+    { name: "Mác", folder: "mac", chapters: 16 },
+    { name: "Lu-ca", folder: "lu", chapters: 24 },
+    { name: "Giăng", folder: "giang", chapters: 21 },
+    { name: "Công vụ", folder: "cong", chapters: 28 },
+    { name: "Rô-ma", folder: "ro", chapters: 16 },
+    { name: "1 Cô-rinh-tô", folder: "1co", chapters: 16 },
+    { name: "2 Cô-rinh-tô", folder: "2co", chapters: 13 },
+    { name: "Ga-la-ti", folder: "ga", chapters: 6 },
+    { name: "Ê-phê-sô", folder: "eph", chapters: 6 },
+    { name: "Phi-líp", folder: "phi", chapters: 4 },
+    { name: "Cô-lô-se", folder: "col", chapters: 4 },
+    { name: "1 Tê-sa-lô-ni-ca", folder: "1te", chapters: 5 },
+    { name: "2 Tê-sa-lô-ni-ca", folder: "2te", chapters: 3 },
+    { name: "1 Ti-mô-thê", folder: "1ti", chapters: 6 },
+    { name: "2 Ti-mô-thê", folder: "2ti", chapters: 4 },
+    { name: "Tít", folder: "tit", chapters: 3 },
+    { name: "Phi-lê-môn", folder: "phil", chapters: 1 },
+    { name: "Hê-bơ-rơ", folder: "heb", chapters: 13 },
+    { name: "Gia-cơ", folder: "gia", chapters: 5 },
+    { name: "1 Phi-e-rơ", folder: "1phi", chapters: 5 },
+    { name: "2 Phi-e-rơ", folder: "2phi", chapters: 3 },
+    { name: "1 Giăng", folder: "1gi", chapters: 5 },
+    { name: "2 Giăng", folder: "2gi", chapters: 1 },
+    { name: "3 Giăng", folder: "3gi", chapters: 1 },
+    { name: "Giu-đe", folder: "giu", chapters: 1 },
+    { name: "Khải Huyền", folder: "kh", chapters: 22 }
+  ];
+
+  const bookSelect = document.getElementById("book");
+  const chapterSelect = document.getElementById("chapter");
+  const loadButton = document.getElementById("load");
+  const reading = document.getElementById("reading");
+
+  let selectedBook = null;
+// Dữ liệu Kinh Thánh đối chiếu
+let crossReferenceData = {};
+
+// Tải dữ liệu câu đối chiếu
+async function loadCrossReferenceData() {
+  try {
+    const response = await fetch("./data/doichieu/doi_chieu.json");
+
+    if (!response.ok) {
+      throw new Error("Không tìm thấy tệp đối chiếu.");
+    }
+
+    crossReferenceData = await response.json();
+
+    console.log("Đã tải dữ liệu câu đối chiếu.");
+  } catch (error) {
+    console.error("Lỗi tải dữ liệu đối chiếu:", error);
+  }
+}
+
+// Bắt đầu tải dữ liệu đối chiếu
+loadCrossReferenceData();
+  // Hiển thị danh sách 27 sách
+  books.forEach((item, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = item.name;
+    bookSelect.appendChild(option);
+  });
+
+  // Khi chọn sách
+  bookSelect.addEventListener("change", () => {
+    const index = bookSelect.value;
+
+    chapterSelect.innerHTML = '<option value="">Chón chương</option>';
+    loadButton.disabled = true;
+
+    if (index === "") {
+      chapterSelect.disabled = true;
+      selectedBook = null;
+      return;
+    }
+
+    selectedBook = books[Number(index)];
+
+    for (let i = 1; i <= selectedBook.chapters; i++) {
+      const option = document.createElement("option");
+      option.value = i;
+      option.textContent = "Chương " + i;
+      chapterSelect.appendChild(option);
+    }
+
+    chapterSelect.disabled = false;
+  });
+
+  // Khi chọn chương
+  chapterSelect.addEventListener("change", () => {
+    loadButton.disabled = chapterSelect.value === "";
+  });
+
+  // Đọc chương Kinh Thánh
+  // Hàm tải một chương Kinh Thánh
+async function loadChapter(chapterNumber) {
+  if (!selectedBook || !chapterNumber) return;
+
+  chapterSelect.value = chapterNumber;
+
+  const fileName =
+    selectedBook.folder + "_" +
+    String(chapterNumber).padStart(2, "0") +
+    ".json";
+
+  const filePath =
+    "./data/" + selectedBook.folder + "/" + fileName;
+
+  reading.innerHTML = "<p>Đang tải nội dung...</p>";
+
+  try {
+    const response = await fetch(filePath);
+
+    if (!response.ok) {
+      throw new Error("Không tìm thấy tệp " + fileName);
+    }
+
+    const data = await response.json();
+
+    reading.innerHTML = "";
+
+    const heading = document.createElement("h2");
+    heading.textContent = data.book + " - Chương " + data.chapter;
+    reading.appendChild(heading);
+
+   
+data.verses.forEach((verse) => {
+  const paragraph = document.createElement("p");
+  paragraph.className = "verse";
+  paragraph.textContent = verse;
+  paragraph.style.cursor = "pointer";
+
+  // Khu vực hiển thị chức năng đối chiếu
+  const actionBox = document.createElement("div");
+  actionBox.style.display = "none";
+  actionBox.style.marginTop = "8px";
+
+  // Nút Đối chiếu
+  const crossButton = document.createElement("button");
+  crossButton.type = "button";
+  crossButton.textContent = "Đối chiếu";
+
+  // Lấy số câu
+  const verseNumber = verse.match(/^\s*(\d+)\s/);
+
+  crossButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    if (!verseNumber) return;
+
+    const referenceKey =
+      selectedBook.name + " " +
+      chapterNumber + ":" +
+      verseNumber[1];
+
+    const references = crossReferenceData[referenceKey];
+
+    if (!references || references.length === 0) {
+      alert("Chưa có dữ liệu đối chiếu cho câu này.");
+      return;
+    }
+
+    const referenceBox = document.getElementById("crossReferences");
+    const referenceList = document.getElementById("crossReferenceList");
+
+    referenceList.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.textContent =
+      selectedBook.name + " " +
+      chapterNumber + ":" +
+      verseNumber[1];
+
+    referenceList.appendChild(heading);
+
+    
+references.forEach((reference) => {
+  const item = document.createElement("p");
+  item.textContent = reference;
+  item.style.cursor = "pointer";
+  item.style.color = "#245caa";
+  item.style.textDecoration = "underline";
+
+  item.addEventListener("click", async () => {
+
+    // Chuẩn hóa số La Mã I, II, III thành 1, 2, 3
+    const normalizedReference = reference.trim().replace(
+      /^(III|II|I)\s+/,
+      (_, roman) => ({ I: "1", II: "2", III: "3" }[roman]) + " "
+    );
+
+    // Tìm sách trong danh sách 27 sách Tân Ước
+    const targetBook = books.find((book) =>
+      normalizedReference.startsWith(book.name + " ")
+    );
+
+    // Nếu chưa có sách này trên website
+    if (!targetBook) {
+      alert("Chưa có nội dung sách này trên website.");
+      return;
+    }
+
+    // Lấy chương và câu
+    const locationText = normalizedReference
+      .slice(targetBook.name.length)
+      .trim();
+
+    const match = locationText.match(/^(\d+):(\d+)(?:[-–](\d+))?$/);
+
+    if (!match) {
+      alert("Không nhận diện được địa chỉ Kinh Thánh này.");
+      return;
+    }
+
+    const targetChapter = Number(match[1]);
+const targetVerse = Number(match[2]);
+const endVerse = Number(match[3] || match[2]);
+
+    // Kiểm tra chương hợp lệ
+    if (
+      targetChapter < 1 ||
+      targetChapter > targetBook.chapters
+    ) {
+      alert("Chương Kinh Thánh này chưa có trên website.");
+      return;
+    }
+
+    // Chuyển sang sách được đối chiếu
+    selectedBook = targetBook;
+    bookSelect.value = String(books.indexOf(targetBook));
+    bookSelect.dispatchEvent(new Event("change"));
+
+    // Tải chương cần mở
+    await loadChapter(targetChapter);
+
+    // Đóng bảng đối chiếu
+    document.getElementById("crossReferences").style.display = "none";
+
+    // Tìm đúng câu và cuộn đến vị trí đó
+    const targetParagraph = Array.from(
+      reading.querySelectorAll(".verse")
+    ).find((paragraph) => {
+      const number = paragraph.textContent.match(/^\s*(\d+)\s/);
+      return number && Number(number[1]) === targetVerse;
+    });
+
+    
+
+const allVerses = Array.from(reading.querySelectorAll(".verse"));
+
+// Xóa màu nổi bật cũ
+allVerses.forEach((verse) => {
+  verse.classList.remove("verse-highlight");
+});
+
+// Tô màu toàn bộ các câu trong đoạn đối chiếu
+let firstHighlightedVerse = null;
+
+allVerses.forEach((paragraph) => {
+  const number = paragraph.textContent.match(/^\s*(\d+)\s/);
+
+  if (number) {
+    const verseNumber = Number(number[1]);
+
+    if (verseNumber >= targetVerse && verseNumber <= endVerse) {
+      paragraph.classList.add("verse-highlight");
+
+      if (!firstHighlightedVerse) {
+        firstHighlightedVerse = paragraph;
+      }
+    }
+  }
+});
+
+// Cuộn đến câu đầu tiên được tô màu
+if (firstHighlightedVerse) {
+  firstHighlightedVerse.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+} 
+
+ else {
+      alert("Không tìm thấy câu Kinh Thánh này.");
+    }
+  });
+
+  referenceList.appendChild(item);
+});
+
+
+    referenceBox.style.display = "flex";
+  });
+
+  actionBox.appendChild(crossButton);
+
+  paragraph.addEventListener("click", () => {
+    const isVisible = actionBox.style.display === "block";
+
+    document.querySelectorAll(".verse-action").forEach((box) => {
+      box.style.display = "none";
+    });
+
+    // Nếu đang hiện thì nhấp lại sẽ ẩn đi
+    if (!isVisible) {
+      actionBox.style.display = "block";
+    }
+  });
+
+  actionBox.className = "verse-action";
+  paragraph.appendChild(actionBox);
+  reading.appendChild(paragraph);
+});
+
+    document.getElementById("chapterNavigation").style.display = "flex";
+
+    const bookIndex = books.indexOf(selectedBook);
+
+document.getElementById("previousChapter").disabled =
+  chapterNumber <= 1 && bookIndex === 0;
+
+document.getElementById("nextChapter").disabled =
+  chapterNumber >= selectedBook.chapters && bookIndex === books.length - 1;
+
+  } catch (error) {
+    reading.innerHTML = "<p>Không thể tải chương này: " + error.message + "</p>";
+  }
+}
+// Nút đóng bảng đối chiếu
+document.getElementById("closeCrossReferences").addEventListener("click", () => {
+  document.getElementById("crossReferences").style.display = "none";
+});
+// Nút Đọc Kinh Thánh
+loadButton.addEventListener("click", () => {
+  loadChapter(Number(chapterSelect.value));
+});
+
+// Nút Chương trước
+document.getElementById("previousChapter").addEventListener("click", () => {
+  let chapter = Number(chapterSelect.value);
+  let bookIndex = books.indexOf(selectedBook);
+
+  if (chapter > 1) {
+    loadChapter(chapter - 1);
+  } else if (bookIndex > 0) {
+    selectedBook = books[bookIndex - 1];
+    bookSelect.value = bookIndex - 1;
+
+    chapterSelect.innerHTML = "";
+
+    for (let i = 1; i <= selectedBook.chapters; i++) {
+      const option = document.createElement("option");
+      option.value = i;
+      option.textContent = "Chương " + i;
+      chapterSelect.appendChild(option);
+    }
+
+    loadChapter(selectedBook.chapters);
+  }
+});
+
+// Nút Chương sau
+document.getElementById("nextChapter").addEventListener("click", () => {
+  let chapter = Number(chapterSelect.value);
+  let bookIndex = books.indexOf(selectedBook);
+
+  if (chapter < selectedBook.chapters) {
+    loadChapter(chapter + 1);
+  } else if (bookIndex < books.length - 1) {
+    selectedBook = books[bookIndex + 1];
+    bookSelect.value = bookIndex + 1;
+
+    chapterSelect.innerHTML = "";
+
+    for (let i = 1; i <= selectedBook.chapters; i++) {
+      const option = document.createElement("option");
+      option.value = i;
+      option.textContent = "Chương " + i;
+      chapterSelect.appendChild(option);
+    }
+
+    loadChapter(1);
+  }
+});
+
+// Bộ nhớ tạm để lưu dữ liệu các chương đã tìm
+const searchCache = {};
+
+// Hàm tìm kiếm Kinh Thánh
+async function searchBible() {
+  const keyword = document.getElementById("searchInput").value.trim();
+  const resultsArea = document.getElementById("searchResults");
+
+  if (!keyword) {
+    resultsArea.textContent = "Vui lòng nhập từ cần tìm.";
+    return;
+  }
+
+  resultsArea.textContent = "Đang tìm kiếm trong Kinh Thánh...";
+
+  const results = [];
+  const searchWord = keyword.toLocaleLowerCase();
+
+  // Duyệt qua 27 sách Kinh Thánh
+  for (const book of books) {
+    for (let chapter = 1; chapter <= book.chapters; chapter++) {
+      const fileName =
+        book.folder + "_" +
+        String(chapter).padStart(2, "0") +
+        ".json";
+
+      const filePath =
+        "./data/" + book.folder + "/" + fileName;
+
+      try {
+        let data = searchCache[filePath];
+
+        if (!data) {
+          const response = await fetch(filePath);
+
+          if (!response.ok) continue;
+
+          data = await response.json();
+          searchCache[filePath] = data;
+        }
+
+        data.verses.forEach((verse, index) => {
+          if (verse.toLocaleLowerCase().includes(searchWord)) {
+            results.push({
+              book: book,
+              chapter: chapter,
+              verse: verse
+            });
+          }
+        });
+
+      } catch (error) {
+        // Bỏ qua chương chưa có dữ liệu hoặc không tải được
+      }
+    }
+  }
+
+  // Hiển thị kết quả
+  resultsArea.innerHTML = "";
+
+  const summary = document.createElement("p");
+  summary.textContent =
+    "Tìm thấy " + results.length + " câu có chứa: " + keyword;
+  resultsArea.appendChild(summary);
+
+  if (results.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "Không tìm thấy kết quả phù hợp.";
+    resultsArea.appendChild(message);
+    return;
+  }
+
+  results.forEach((item) => {
+    const result = document.createElement("div");
+    result.className = "search-result";
+
+    const location = document.createElement("strong");
+    location.textContent =
+      item.book.name + " - Chương " + item.chapter;
+
+    const content = document.createElement("p");
+
+const keywordLower = keyword.toLocaleLowerCase();
+const verseLower = item.verse.toLocaleLowerCase();
+
+let start = 0;
+let position = verseLower.indexOf(keywordLower);
+
+while (position !== -1) {
+  // Hiển thị phần chữ trước từ khóa
+  content.appendChild(
+    document.createTextNode(item.verse.substring(start, position))
+  );
+
+  // Tạo phần từ khóa được tô màu
+  const highlight = document.createElement("span");
+  highlight.className = "search-highlight";
+  highlight.textContent = item.verse.substring(
+    position,
+    position + keyword.length
+  );
+
+  content.appendChild(highlight);
+
+  start = position + keyword.length;
+  position = verseLower.indexOf(keywordLower, start);
+}
+
+// Hiển thị phần chữ còn lại
+content.appendChild(
+  document.createTextNode(item.verse.substring(start))
+);
+
+    result.appendChild(location);
+    result.appendChild(content);
+
+    // Nhấn vào kết quả để mở đúng sách và chương
+    result.addEventListener("click", () => {
+      const bookIndex = books.indexOf(item.book);
+
+      selectedBook = item.book;
+      bookSelect.value = bookIndex;
+
+      chapterSelect.innerHTML = "";
+
+      for (let i = 1; i <= selectedBook.chapters; i++) {
+        const option = document.createElement("option");
+        option.value = i;
+        option.textContent = "Chương " + i;
+        chapterSelect.appendChild(option);
+      }
+
+      chapterSelect.disabled = false;
+      loadButton.disabled = false;
+
+      loadChapter(item.chapter);
+
+      resultsArea.scrollIntoView({ behavior: "smooth" });
+    });
+
+    resultsArea.appendChild(result);
+  });
+}
+
+// Nhấn nút Tìm kiếm
+document.getElementById("searchButton").addEventListener("click", searchBible);
+
+// Nhấn Enter để tìm kiếm
+document.getElementById("searchInput").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    searchBible();
+  }
+});
+
+</script>
+
+</body>
+</html>
