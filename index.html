@@ -240,15 +240,27 @@
     <button id="load" disabled>Toọc Kinh Thành</button>
 
   </div>
+<div id="audioPlayerContainer" style="display:none;">
+  <h3>TlẶNG KINH THÀNH</h3>
 
+  <audio id="bibleAudio" controls preload="none" style="width:100%;">
+    Trình duyệt không hỗ trợ phát âm thanh.
+  </audio>
+
+  <p id="audioStatus"></p>
+</div>
 <section id="reading"></section>
+<div id="returnButtonContainer"></div>
+<button id="returnMainText" type="button" style="display:none;">
+  Quay laái pản văn chình
+</button>
 
 <div id="crossReferences" style="display:none;">
   <div class="cross-reference-overlay">
     <div class="cross-reference-panel">
 
       <div class="cross-reference-header">
-        <h3>CÂU KINH THÁNH ĐỐI CHIẾU</h3>
+        <h3>CÂU KINH THÀNH ĐỒI CHIỀU</h3>
         <button id="closeCrossReferences" type="button">✕</button>
       </div>
 
@@ -259,8 +271,9 @@
 </div>
 
 <div id="chapterNavigation" class="chapter-navigation" style="display:none;">
-  <button id="previousChapter" type="button">← Chương trước</button>
-  <button id="nextChapter" type="button">Chương sau →</button>
+  <button id="previousChapter" type="button">← Chương tlưởc</button>
+
+  <button id="nextChapter" type="button">Chương khâu →</button>
 </div>
 </main>
 
@@ -298,15 +311,154 @@
     { name: "Giu-đe", folder: "giu", chapters: 1 },
     { name: "Khải Huyền", folder: "kh", chapters: 22 }
   ];
+// Tải bản thu âm MP3 theo sách và chương
+function loadBibleAudio(book, chapter) {
+  // Dừng âm thanh đang phát
+  bibleAudio.pause();
+  bibleAudio.removeAttribute("src");
+  bibleAudio.load();
 
+  // Tạo tên file MP3
+  const chapterNumber = String(chapter).padStart(2, "0");
+  const audioPath = `audio/${book.folder}/${book.folder}_${chapterNumber}.wav`;
+
+  // Gán đường dẫn âm thanh
+  bibleAudio.src = audioPath;
+
+  // Hiển thị trình phát
+  audioPlayerContainer.style.display = "block";
+
+  // Thông báo trạng thái
+  audioStatus.textContent = "tang kiểm tla pản thu âm...";
+
+  // Kiểm tra file MP3
+  bibleAudio.oncanplay = () => {
+    audioStatus.textContent = "Pản thu âm tà khẳn. Ần nủt phảt tể tlặng.";
+  };
+
+  bibleAudio.onerror = () => {
+    bibleAudio.removeAttribute("src");
+    bibleAudio.load();
+    audioStatus.textContent = "Chưa cò pản thu âm cho chương ní.";
+  };
+}
   const bookSelect = document.getElementById("book");
   const chapterSelect = document.getElementById("chapter");
   const loadButton = document.getElementById("load");
   const reading = document.getElementById("reading");
-
+  const audioPlayerContainer = document.getElementById("audioPlayerContainer");
+const bibleAudio = document.getElementById("bibleAudio");
+const audioStatus = document.getElementById("audioStatus");
+const returnButtonContainer = document.getElementById("returnButtonContainer");
+const returnButton = document.getElementById("returnMainText");
   let selectedBook = null;
+
+// Lưu vị trí bản văn chính trước khi đối chiếu
+let banVanChinh = null;
+
 // Dữ liệu Kinh Thánh đối chiếu
 let crossReferenceData = {};
+
+// ==========================================
+// CÁC HÀM CHUẨN HÓA TÊN SÁCH KINH THÁNH
+// ==========================================
+
+// Chuẩn hóa tên sách:
+// - Không phân biệt chữ hoa, chữ thường
+// - Không phân biệt dấu tiếng Việt
+// - Coi dấu gạch nối và khoảng trắng như nhau
+function chuanHoaTenSachDoiChieu(tenSach) {
+  return tenSach
+    .trim()
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[-\s]+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+// Chuyển số La Mã đứng đầu tên sách thành số Ả Rập
+function chuanHoaSoLaMaDoiChieu(diaChi) {
+  return diaChi.trim().replace(
+    /^(III|II|I)\s+/i,
+    (_, roman) => ({
+      I: "1",
+      II: "2",
+      III: "3"
+    }[roman.toUpperCase()]) + " "
+  );
+}
+
+// Các tên sách có cách viết khác nhau trong dữ liệu đối chiếu
+const tenSachThayThe = {
+  "cong vu cac su do": "cong vu"
+};
+
+// Nhận diện sách trong địa chỉ đối chiếu
+// Nhận diện sách trong địa chỉ đối chiếu
+// Giữ nguyên phần chương và câu, không làm mất dấu gạch nối hoặc dấu phẩy
+function timSachTheoDiaChi(diaChi) {
+  const danhSachTenSach = [];
+
+  // Thêm tên chính của các sách
+  books.forEach((book) => {
+    danhSachTenSach.push({
+      ten: chuanHoaTenSachDoiChieu(book.name),
+      sach: book
+    });
+  });
+
+  // Thêm tên thay thế
+  Object.entries(tenSachThayThe).forEach(
+    ([tenThayThe, tenChinh]) => {
+      const sach = books.find(
+        (book) =>
+          chuanHoaTenSachDoiChieu(book.name) === tenChinh
+      );
+
+      if (sach) {
+        danhSachTenSach.push({
+          ten: tenThayThe,
+          sach: sach
+        });
+      }
+    }
+  );
+
+  // Ưu tiên tên sách dài nhất
+  danhSachTenSach.sort(
+    (a, b) => b.ten.length - a.ten.length
+  );
+
+  const diaChiDaChuanHoa =
+    chuanHoaSoLaMaDoiChieu(diaChi.trim());
+
+  const diaChiThuong =
+    chuanHoaTenSachDoiChieu(diaChiDaChuanHoa);
+
+  for (const item of danhSachTenSach) {
+    if (diaChiThuong.startsWith(item.ten + " ")) {
+
+      // Tìm vị trí bắt đầu chương và câu
+      const viTriDiaChi =
+        diaChiDaChuanHoa.search(/\s+\d+:\d+/);
+
+      if (viTriDiaChi === -1) {
+        return null;
+      }
+
+      return {
+        sach: item.sach,
+        phanDiaChi:
+          diaChiDaChuanHoa.slice(viTriDiaChi).trim()
+      };
+    }
+  }
+
+  return null;
+}
 
 // Tải dữ liệu câu đối chiếu
 async function loadCrossReferenceData() {
@@ -314,7 +466,7 @@ async function loadCrossReferenceData() {
     const response = await fetch("./data/doichieu/doi_chieu.json");
 
     if (!response.ok) {
-      throw new Error("Không tìm thấy tệp đối chiếu.");
+      throw new Error("chăng xím kỉa câu đồi chiều.");
     }
 
     crossReferenceData = await response.json();
@@ -379,7 +531,13 @@ async function loadChapter(chapterNumber) {
 
   const filePath =
     "./data/" + selectedBook.folder + "/" + fileName;
-
+if (
+  returnButton &&
+  returnButtonContainer &&
+  reading.contains(returnButton)
+) {
+  returnButtonContainer.appendChild(returnButton);
+}
   reading.innerHTML = "<p>Đang tải nội dung...</p>";
 
   try {
@@ -390,7 +548,8 @@ async function loadChapter(chapterNumber) {
     }
 
     const data = await response.json();
-
+// Tải bản thu âm của chương đang mở
+loadBibleAudio(selectedBook, chapterNumber);
     reading.innerHTML = "";
 
     const heading = document.createElement("h2");
@@ -412,7 +571,7 @@ data.verses.forEach((verse) => {
   // Nút Đối chiếu
   const crossButton = document.createElement("button");
   crossButton.type = "button";
-  crossButton.textContent = "Đối chiếu";
+  crossButton.textContent = "Đồi chiều";
 
   // Lấy số câu
   const verseNumber = verse.match(/^\s*(\d+)\s/);
@@ -423,11 +582,34 @@ data.verses.forEach((verse) => {
     if (!verseNumber) return;
 
     const referenceKey =
-      selectedBook.name + " " +
-      chapterNumber + ":" +
-      verseNumber[1];
+  selectedBook.name + " " +
+  chapterNumber + ":" +
+  verseNumber[1];
 
-    const references = crossReferenceData[referenceKey];
+const normalizeReferenceKey = (key) =>
+  key
+    .trim()
+    .replace(
+      /^(III|II|I)\s+/i,
+      (_, roman) => ({
+        I: "1",
+        II: "2",
+        III: "3"
+      }[roman.toUpperCase()]) + " "
+    )
+    .replace(/[-\s]+/g, " ")
+    .trim()
+    .toLocaleLowerCase("vi");
+
+const normalizedKey = normalizeReferenceKey(referenceKey);
+
+const matchedKey = Object.keys(crossReferenceData).find(
+  (key) => normalizeReferenceKey(key) === normalizedKey
+);
+
+const references = matchedKey
+  ? crossReferenceData[matchedKey]
+  : null;
 
     if (!references || references.length === 0) {
       alert("Chưa có dữ liệu đối chiếu cho câu này.");
@@ -456,107 +638,181 @@ references.forEach((reference) => {
   item.style.textDecoration = "underline";
 
   item.addEventListener("click", async () => {
-
+// Lưu bản văn chính ở lần đối chiếu đầu tiên
+if (!banVanChinh) {
+  banVanChinh = {
+    book: selectedBook,
+    chapter: Number(chapterSelect.value),
+    verse: Number(verseNumber[1]),
+    scrollY: window.scrollY
+  };
+}
     // Chuẩn hóa số La Mã I, II, III thành 1, 2, 3
     const normalizedReference = reference.trim().replace(
       /^(III|II|I)\s+/,
       (_, roman) => ({ I: "1", II: "2", III: "3" }[roman]) + " "
     );
 
-    // Tìm sách trong danh sách 27 sách Tân Ước
-    const targetBook = books.find((book) =>
-      normalizedReference.startsWith(book.name + " ")
-    );
+    // Chuẩn hóa tên sách: coi dấu gạch nối và khoảng trắng như nhau
+const normalizeBookName = (name) =>
+  name
+    .replace(/[-\s]+/g, " ")
+    .trim()
+    .toLocaleLowerCase("vi");
 
-    // Nếu chưa có sách này trên website
-    if (!targetBook) {
-      alert("Chưa có nội dung sách này trên website.");
+// Tìm sách trong danh sách 27 sách Tân Ước
+const normalizedFullReference =
+  normalizeBookName(normalizedReference);
+
+// Nhận diện sách và tách địa chỉ chương, câu
+const ketQuaNhanDien = timSachTheoDiaChi(normalizedReference);
+console.log("Địa chỉ đầy đủ trước khi nhận diện:", normalizedReference);
+// Nếu không nhận diện được sách
+if (!ketQuaNhanDien) {
+  alert("Chưa có nội dung sách này trên website.");
+  return;
+}
+
+const targetBook = ketQuaNhanDien.sach;
+const locationText = ketQuaNhanDien.phanDiaChi;
+
+const match = locationText.match(/^(\d+):(.+)$/);
+
+if (!match) {
+  alert("Không nhận diện được địa chỉ Kinh Thánh này.");
+  return;
+}
+
+// Lấy chương và danh sách câu cần đối chiếu
+const targetChapter = Number(match[1]);
+const phanCau = match[2].trim();
+console.log("Địa chỉ câu nhận được:", JSON.stringify(phanCau));
+// Kiểm tra chương hợp lệ
+if (
+  targetChapter < 1 ||
+  targetChapter > targetBook.chapters
+) {
+  alert("Chương Kinh Thánh này chưa có trên website.");
+  return;
+}
+
+// Phân tích danh sách câu: câu đơn, đoạn câu và câu rời
+const cacMucCau = phanCau.split(",");
+const danhSachKhoangCau = [];
+
+for (const muc of cacMucCau) {
+  const mucDaCat = muc.trim();
+
+  // Trường hợp một đoạn liên tục, ví dụ 15-18
+  const khoang = mucDaCat.match(/^(\d+)\s*[-–]\s*(\d+)$/);
+
+  if (khoang) {
+    const batDau = Number(khoang[1]);
+    const ketThuc = Number(khoang[2]);
+
+    if (batDau < 1 || ketThuc < batDau) {
+      alert("Địa chỉ câu Kinh Thánh không hợp lệ.");
       return;
     }
 
-    // Lấy chương và câu
-    const locationText = normalizedReference
-      .slice(targetBook.name.length)
-      .trim();
-
-    const match = locationText.match(/^(\d+):(\d+)(?:[-–](\d+))?$/);
-
-    if (!match) {
-      alert("Không nhận diện được địa chỉ Kinh Thánh này.");
-      return;
-    }
-
-    const targetChapter = Number(match[1]);
-const targetVerse = Number(match[2]);
-const endVerse = Number(match[3] || match[2]);
-
-    // Kiểm tra chương hợp lệ
-    if (
-      targetChapter < 1 ||
-      targetChapter > targetBook.chapters
-    ) {
-      alert("Chương Kinh Thánh này chưa có trên website.");
-      return;
-    }
-
-    // Chuyển sang sách được đối chiếu
-    selectedBook = targetBook;
-    bookSelect.value = String(books.indexOf(targetBook));
-    bookSelect.dispatchEvent(new Event("change"));
-
-    // Tải chương cần mở
-    await loadChapter(targetChapter);
-
-    // Đóng bảng đối chiếu
-    document.getElementById("crossReferences").style.display = "none";
-
-    // Tìm đúng câu và cuộn đến vị trí đó
-    const targetParagraph = Array.from(
-      reading.querySelectorAll(".verse")
-    ).find((paragraph) => {
-      const number = paragraph.textContent.match(/^\s*(\d+)\s/);
-      return number && Number(number[1]) === targetVerse;
+    danhSachKhoangCau.push({
+      batDau,
+      ketThuc
     });
 
-    
+    continue;
+  }
 
-const allVerses = Array.from(reading.querySelectorAll(".verse"));
+  // Trường hợp một câu đơn, ví dụ 15 hoặc 16
+  const cauDon = mucDaCat.match(/^(\d+)$/);
+
+  if (cauDon) {
+    const soCau = Number(cauDon[1]);
+
+    if (soCau < 1) {
+      alert("Địa chỉ câu Kinh Thánh không hợp lệ.");
+      return;
+    }
+
+    danhSachKhoangCau.push({
+      batDau: soCau,
+      ketThuc: soCau
+    });
+
+    continue;
+  }
+
+  alert("Không nhận diện được danh sách câu Kinh Thánh.");
+  return;
+}
+
+// Chuyển sang sách được đối chiếu
+selectedBook = targetBook;
+bookSelect.value = String(books.indexOf(targetBook));
+bookSelect.dispatchEvent(new Event("change"));
+
+// Tải chương cần mở
+await loadChapter(targetChapter);
+
+// Đóng bảng đối chiếu
+document.getElementById("crossReferences").style.display = "none";
+
+// Lấy danh sách câu trong chương
+const allVerses = Array.from(
+  reading.querySelectorAll(".verse")
+);
 
 // Xóa màu nổi bật cũ
 allVerses.forEach((verse) => {
   verse.classList.remove("verse-highlight");
 });
 
-// Tô màu toàn bộ các câu trong đoạn đối chiếu
+// Tìm và tô màu tất cả các câu được đối chiếu
 let firstHighlightedVerse = null;
+let lastHighlightedVerse = null;
 
 allVerses.forEach((paragraph) => {
   const number = paragraph.textContent.match(/^\s*(\d+)\s/);
 
-  if (number) {
-    const verseNumber = Number(number[1]);
+  if (!number) return;
 
-    if (verseNumber >= targetVerse && verseNumber <= endVerse) {
-      paragraph.classList.add("verse-highlight");
+  const verseNumber = Number(number[1]);
 
-      if (!firstHighlightedVerse) {
-        firstHighlightedVerse = paragraph;
-      }
+  const canToMau = danhSachKhoangCau.some(
+    (khoang) =>
+      verseNumber >= khoang.batDau &&
+      verseNumber <= khoang.ketThuc
+  );
+
+  if (canToMau) {
+    paragraph.classList.add("verse-highlight");
+
+    if (!firstHighlightedVerse) {
+      firstHighlightedVerse = paragraph;
     }
+
+    lastHighlightedVerse = paragraph;
   }
 });
 
-// Cuộn đến câu đầu tiên được tô màu
-if (firstHighlightedVerse) {
-  firstHighlightedVerse.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
-} 
+// Kiểm tra có tìm thấy câu nào không
+if (!firstHighlightedVerse) {
+  alert("Không tìm thấy câu Kinh Thánh này.");
+  return;
+}
 
- else {
-      alert("Không tìm thấy câu Kinh Thánh này.");
-    }
+// Cuộn đến câu đầu tiên được tô màu
+firstHighlightedVerse.scrollIntoView({
+  behavior: "smooth",
+  block: "center"
+});
+
+    // Đưa nút quay lại xuống ngay sau đoạn Kinh Thánh đối chiếu
+
+if (lastHighlightedVerse && returnButton) {
+  lastHighlightedVerse.insertAdjacentElement("afterend", returnButton);
+  returnButton.style.display = "block";
+}
   });
 
   referenceList.appendChild(item);
@@ -603,6 +859,44 @@ document.getElementById("nextChapter").disabled =
 // Nút đóng bảng đối chiếu
 document.getElementById("closeCrossReferences").addEventListener("click", () => {
   document.getElementById("crossReferences").style.display = "none";
+});
+// Nút quay lại bản văn chính
+document.getElementById("returnMainText").addEventListener("click", async () => {
+  if (!banVanChinh) return;
+
+  // Lấy lại thông tin bản văn chính
+  const originalBook = banVanChinh.book;
+  const originalChapter = banVanChinh.chapter;
+  const originalVerse = banVanChinh.verse;
+  const originalScrollY = banVanChinh.scrollY;
+
+  // Trở lại sách và chương ban đầu
+  selectedBook = originalBook;
+  bookSelect.value = String(books.indexOf(originalBook));
+
+  // Tải lại chương ban đầu
+  await loadChapter(originalChapter);
+
+  // Đóng chế độ đối chiếu
+  document.getElementById("returnMainText").style.display = "none";
+
+  // Xóa dữ liệu đã lưu để chuẩn bị cho lần đối chiếu tiếp theo
+  banVanChinh = null;
+
+  // Cuộn về đúng vị trí bản văn ban đầu
+  window.scrollTo(0, originalScrollY);
+
+  // Đánh dấu câu Kinh Thánh ban đầu
+  const originalParagraph = Array.from(
+    reading.querySelectorAll(".verse")
+  ).find((paragraph) => {
+    const number = paragraph.textContent.match(/^\s*(\d+)\s/);
+    return number && Number(number[1]) === originalVerse;
+  });
+
+  if (originalParagraph) {
+    originalParagraph.classList.add("verse-highlight");
+  }
 });
 // Nút Đọc Kinh Thánh
 loadButton.addEventListener("click", () => {
