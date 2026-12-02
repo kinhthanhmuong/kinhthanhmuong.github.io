@@ -243,7 +243,7 @@
 <div id="audioPlayerContainer" style="display:none;">
   <h3>TlẶNG KINH THÀNH</h3>
 
-  <audio id="bibleAudio" controls preload="none" style="width:100%;">
+  <audio id="bibleAudio" controls controlsList="nodownload" preload="none" style="width:100%;">
     Trình duyệt không hỗ trợ phát âm thanh.
   </audio>
 
@@ -320,7 +320,7 @@ function loadBibleAudio(book, chapter) {
 
   // Tạo tên file MP3
   const chapterNumber = String(chapter).padStart(2, "0");
-  const audioPath = `audio/${book.folder}/${book.folder}_${chapterNumber}.wav`;
+  const audioPath = `audio_mp3/${book.folder}/${book.folder}_${chapterNumber}.mp3`;
 
   // Gán đường dẫn âm thanh
   bibleAudio.src = audioPath;
@@ -612,7 +612,7 @@ const references = matchedKey
   : null;
 
     if (!references || references.length === 0) {
-      alert("Chưa có dữ liệu đối chiếu cho câu này.");
+      alert("Chưa cò dử liếu đồi chiều cho câu ní.");
       return;
     }
 
@@ -669,7 +669,7 @@ const ketQuaNhanDien = timSachTheoDiaChi(normalizedReference);
 console.log("Địa chỉ đầy đủ trước khi nhận diện:", normalizedReference);
 // Nếu không nhận diện được sách
 if (!ketQuaNhanDien) {
-  alert("Chưa có nội dung sách này trên website.");
+  alert("Chưa cò nối dung sảch ní.");
   return;
 }
 
@@ -960,11 +960,11 @@ async function searchBible() {
   const resultsArea = document.getElementById("searchResults");
 
   if (!keyword) {
-    resultsArea.textContent = "Vui lòng nhập từ cần tìm.";
+    resultsArea.textContent = "Phui loóng viểt chừ cấn xím.";
     return;
   }
 
-  resultsArea.textContent = "Đang tìm kiếm trong Kinh Thánh...";
+  resultsArea.textContent = "Tang xím kiềm tlong Kinh Thành...";
 
   const results = [];
   const searchWord = keyword.toLocaleLowerCase();
@@ -1013,12 +1013,12 @@ async function searchBible() {
 
   const summary = document.createElement("p");
   summary.textContent =
-    "Tìm thấy " + results.length + " câu có chứa: " + keyword;
+    "Xím àn " + results.length + " câu cò nối dung: " + keyword;
   resultsArea.appendChild(summary);
 
   if (results.length === 0) {
     const message = document.createElement("p");
-    message.textContent = "Không tìm thấy kết quả phù hợp.";
+    message.textContent = "Chăng xím kỉa kểt quả phú hợp.";
     resultsArea.appendChild(message);
     return;
   }
