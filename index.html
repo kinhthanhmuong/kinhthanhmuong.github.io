@@ -586,8 +586,8 @@ data.verses.forEach((verse) => {
   chapterNumber + ":" +
   verseNumber[1];
 
-const normalizeReferenceKey = (key) =>
-  key
+const normalizeReferenceKey = (key) => {
+  let normalized = key
     .trim()
     .replace(
       /^(III|II|I)\s+/i,
@@ -597,9 +597,25 @@ const normalizeReferenceKey = (key) =>
         III: "3"
       }[roman.toUpperCase()]) + " "
     )
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[-\s]+/g, " ")
     .trim()
-    .toLocaleLowerCase("vi");
+    .toLowerCase();
+
+  // Áp dụng tên sách thay thế
+  for (const [tenThayThe, tenChinh] of Object.entries(tenSachThayThe)) {
+    if (normalized.startsWith(tenThayThe + " ")) {
+      normalized =
+        tenChinh + normalized.slice(tenThayThe.length);
+      break;
+    }
+  }
+
+  return normalized;
+};
 
 const normalizedKey = normalizeReferenceKey(referenceKey);
 
