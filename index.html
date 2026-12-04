@@ -81,7 +81,47 @@
   padding: 16px;
   border-radius: 10px;
 }
+.toolbar-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 80px;
+  width: 100%;
+}
+.toolbar-row .search-box {
+  flex: 0 0 40%;
+  margin-bottom: 0;
+}
 
+.toolbar-row .controls {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+}
+
+.toolbar-row .controls select {
+  flex: 1;
+  min-width: 0;
+}
+
+.toolbar-row .controls button {
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .toolbar-row {
+    flex-direction: column;
+  }
+
+  .toolbar-row .search-box {
+    flex: 1;
+  }
+
+  .toolbar-row .controls {
+    width: 100%;
+  }
+}
 .search-box input {
   flex: 1;
   min-width: 0;
@@ -263,24 +303,25 @@
 
 <header>
   <a class="download-app" href="download/app-release.apk" download>
-    ⬇ TẢI ỨNG DỤNG
+    ⬇ TẢI ỪNG DÚNG
   </a>
 
   <h1>KINH THÀNH XIỀNG MƯỚNG</h1>
-  <p>"Cả Kinh Thành là sứ hường dẩn của Thiên Chùa, cò ỉch lới cho việc táy pảo, khiển tlẻch, sửa ltí, huần luyến tloong sứ côông chình" - (2 ti-mô-thê 3:16)</p>
+  <p>"Cả Kinh Thành là sứ hường dẩn của Chùa Tlới, cò ỉch lới cho việc táy pảo, khiển tlẻch, sửa ltí, huần luyến tloong sứ côông chình" - (2 ti-mô-thê 3:16)</p>
 </header>
 
 <main>
-<div class="search-box">
-  <input
-    type="text"
-    id="searchInput"
-    placeholder="Viểt chừ cấn xím..."
-  >
-  <button id="searchButton" type="button">Xím kiềm</button>
-</div>
+<div class="toolbar-row">
 
-<div id="searchResults"></div>
+  <div class="search-box">
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="Viểt chừ cấn xím..."
+    >
+    <button id="searchButton" type="button">Xím kiềm</button>
+  </div>
+
   <div class="controls">
 
     <select id="book">
@@ -288,12 +329,16 @@
     </select>
 
     <select id="chapter" disabled>
-      <option value="">Chọn chương</option>
+      <option value="">Chón chương</option>
     </select>
 
     <button id="load" disabled>Toọc Kinh Thành</button>
 
   </div>
+
+</div>
+
+<div id="searchResults"></div>
 <div id="audioPlayerContainer" style="display:none;">
   <h3>TlẶNG KINH THÀNH</h3>
 
